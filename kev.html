@@ -3,286 +3,485 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Live CISA Known Exploited Vulnerabilities dashboard — actively exploited CVEs, vendor breakdown, and remediation deadlines.">
+<meta name="description" content="Live CISA Known Exploited Vulnerabilities dashboard: recent actively exploited CVEs ranked by EPSS.">
 <title>KEV Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" type="image/png" href="images/PC_.png">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared.css">
 <style>
 
-/* ─── KEV HEADER (logo + description) ───────────────────── */
-.kev-header-block {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.8rem;
-  margin-bottom: 3.5rem;
-}
-.kev-logo {
-  flex-shrink: 0;
-  width: 120px;
-  height: auto;
-}
-.kev-header-desc {
-  font-size: 0.8rem;
-  color: var(--dim);
-  line-height: 1.8;
-  padding-top: 0.2rem;
-}
-@media (max-width: 560px) {
-  .kev-header-block { flex-direction: column; gap: 1rem; }
-  .kev-logo { width: 90px; }
-}
+/* ─── LIVERY PALETTE (overrides shared.css vars for this page) ─ */
+:root {
+  --ice:     #CFE4E8;
+  --ice-2:   #BBD7DD;
+  --ink:     #17222A;
+  --steel:   #4C646D;
+  --mist:    #7E969E;
+  --yellow:  #F2EE2B;
+  --alert:   #E5482B;
 
-/* ─── STATS GRID ────────────────────────────────────────── */
-.kev-stats {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-  margin-bottom: 3.5rem;
+  --bg:        var(--ice);
+  --fg:        var(--ink);
+  --dim:       var(--steel);
+  --faint:     var(--mist);
+  --border:    rgba(23, 34, 42, 0.22);
+  --row-hover: var(--ice-2);
+  --green:     var(--ink);
+  --blue:      var(--ink);
+  --pink:      var(--alert);
+  --f:         'Saira', system-ui, sans-serif;
+  --mono:      'JetBrains Mono', Consolas, monospace;
 }
-.kev-stat {
-  background: var(--bg);
-  padding: 1.1rem 0.8rem;
-  text-align: center;
-  transition: background 0.12s;
-}
-.kev-stat:hover { background: var(--row-hover); }
-.kev-stat-val {
-  display: block;
-  font-size: 1.55rem;
-  font-weight: 500;
-  color: var(--green);
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  margin-bottom: 0.3rem;
-}
-.kev-stat-val.pink { color: var(--pink); }
-.kev-stat-val.blue { color: var(--blue); }
-.kev-stat-lbl {
-  font-size: 0.62rem;
-  color: var(--dim);
+body { max-width: 860px; font-weight: 400; }
+
+/* nav: flat ink on ice, yellow on hover */
+nav { border-color: var(--ink); }
+.nav-row { background: var(--ink); }
+.nav-row + .nav-row { border-top-color: var(--ink); }
+.nav-link { animation: none; color: var(--steel); font-weight: 500; }
+.nav-link:hover  { background: var(--yellow); color: var(--ink); }
+.nav-link.active { background: var(--ink); color: var(--yellow); }
+
+#scroll-top { border-color: var(--ink); color: var(--ink); }
+#scroll-top:hover { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+
+/* ─── PRIMITIVES ────────────────────────────────────────── */
+.micro {
+  font-size: 0.56rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--ink);
 }
-
-/* ─── VENDOR CHART ──────────────────────────────────────── */
-.vendor-row {
-  display: flex;
+.micro.dim { color: var(--steel); }
+.ticks {
+  height: 7px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 28px) bottom / 100% 7px no-repeat;
+}
+.hazard {
+  height: 12px;
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 14px, var(--yellow) 14px 28px);
+}
+.dots {
+  background-image: radial-gradient(rgba(23,34,42,0.28) 1px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+.badge {
+  display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.38rem 0.4rem;
-  border-bottom: 1px solid var(--border);
-  transition: background 0.1s;
+  justify-content: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid var(--ink);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--ink);
+  letter-spacing: -0.02em;
 }
-.vendor-row:first-child { border-top: 1px solid var(--border); }
-.vendor-row:hover { background: var(--row-hover); }
-.vendor-rank { font-size: 0.65rem; color: var(--faint); width: 1.4rem; flex-shrink: 0; text-align: right; }
-.vendor-name { font-size: 0.76rem; color: var(--fg); width: 110px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vendor-bar-wrap { flex: 1; height: 5px; background: var(--border); }
-.vendor-bar { height: 100%; background: var(--green); transition: width 0.6s ease; }
-.vendor-count { font-size: 0.72rem; color: var(--pink); width: 2.2rem; text-align: right; flex-shrink: 0; }
+.big { font-weight: 500; letter-spacing: -0.03em; line-height: 0.95; color: var(--ink); }
+.mono { font-family: var(--mono); }
 
-/* ─── FILTER ────────────────────────────────────────────── */
-.kev-filter {
+.block { margin-bottom: 3rem; }
+.sec-head {
   display: flex;
-  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--ink);
   margin-bottom: 1.2rem;
-  align-items: center;
 }
-.kev-search {
-  flex: 1;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--f);
-  font-size: 0.78rem;
-  padding: 0.42rem 0.75rem;
-  outline: none;
-  transition: border-color 0.1s;
-}
-.kev-search:focus { border-color: var(--green); }
-.kev-search::placeholder { color: var(--faint); }
-.kev-result-count { font-size: 0.65rem; color: var(--faint); white-space: nowrap; flex-shrink: 0; }
+.sec-title { font-size: 1.35rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1; }
 
-/* ─── KEV TABLE ─────────────────────────────────────────── */
+/* ─── HEADER TICKET ─────────────────────────────────────── */
+.tk { display: grid; grid-template-columns: 1fr 84px; margin-bottom: 3rem; }
+.tk-main { border-right: 2px solid var(--ink); padding-right: 1.4rem; }
+/* side column: yellow livery panel with a diagonal ink band, fading into an ice panel */
+.tk-side { display: flex; flex-direction: column; }
+.tk-side-top {
+  flex: 64;
+  position: relative;
+  overflow: hidden;            /* stripe is clipped to the yellow panel */
+  background: var(--yellow);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 0.9rem;
+}
+.tk-side-bottom {
+  flex: 36;
+  background: var(--ice-2);
+  border-top: 2px solid var(--ink);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 0.8rem;
+}
+.tk-side-band {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  width: 400px;                /* long enough to run edge to edge at any panel size */
+  height: 30px;
+  margin: -15px 0 0 -200px;
+  background: var(--ink);
+  transform: rotate(-58deg);
+}
+.tk-side-text {
+  position: relative;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+.tk-side-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+.chev {
+  width: 9px;
+  height: 9px;
+  border-left: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  transform: rotate(45deg);
+  margin-bottom: -4px;
+}
+.tk-side-foot .x { color: var(--alert); font-weight: 600; font-size: 0.85rem; line-height: 1; margin-top: 0.5rem; }
+.tk-top { display: flex; justify-content: space-between; gap: 1rem; margin: 0.8rem 0 1.2rem; }
+.tk-id { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+.tk-label { font-size: 1.15rem; font-weight: 500; line-height: 1; margin-bottom: 0.3rem; }
+.tk-title { font-size: clamp(4rem, 12vw, 6.8rem); }
+.tk-sub { font-size: 1.15rem; font-weight: 500; line-height: 1.2; margin-top: 0.7rem; }
+/* issuer badge: the seal printed as a single-ink stamp on a dotted panel */
+.tk-logo {
+  flex-shrink: 0;
+  width: 132px;
+  border: 1px solid var(--ink);
+  background-color: var(--ice-2);
+}
+.tk-logo-art { padding: 0.8rem 0.9rem 0.7rem; }
+.tk-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.9) brightness(0.55);
+  mix-blend-mode: multiply;
+}
+.tk-logo-cap {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem 0.45rem;
+  border-top: 1px solid var(--ink);
+  background: var(--ice);
+}
+
+.tk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 1.6rem;
+  border-top: 2px solid var(--ink);
+}
+.tk-stat { padding: 0.7rem 0.8rem 0.2rem 0; }
+.tk-stat + .tk-stat { padding-left: 0.8rem; border-left: 1px solid var(--border); }
+.tk-stat-lbl { font-size: 0.82rem; font-weight: 500; }
+.tk-stat-val { font-size: 2.6rem; margin: 0.25rem 0 0.35rem; }
+.tk-stat-val.alert { color: var(--alert); }
+
+/* ─── PRIORITY HERO (#1) ────────────────────────────────── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1.5rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 2px solid var(--ink);
+  position: relative;
+}
+.hero-top { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; }
+.hero-product { font-size: clamp(2.6rem, 8vw, 4.4rem); word-break: break-word; }
+.hero-vendor { font-size: 1.25rem; font-weight: 500; margin-top: 0.55rem; padding-top: 0.5rem; border-top: 6px solid var(--ink); display: inline-block; padding-right: 2rem; }
+.hero-name { font-size: 0.86rem; color: var(--steel); margin-top: 0.8rem; line-height: 1.5; max-width: 52ch; }
+.hero-side { text-align: right; display: flex; flex-direction: column; justify-content: space-between; min-width: 9rem; }
+.hero-meta { font-size: 0.8rem; font-weight: 500; line-height: 1.45; }
+.hero-meta .micro { display: block; margin-bottom: 0.15rem; }
+.hero-score { font-size: 2.8rem; }
+.hero .tags { grid-column: 1 / -1; }
+
+/* ─── PRIORITY ROWS (#2–5) ──────────────────────────────── */
+.prow {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr 7.5rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.prow-product { font-size: 1.25rem; font-weight: 500; line-height: 1.15; }
+.prow-name { font-size: 0.78rem; color: var(--steel); line-height: 1.45; margin-top: 0.15rem; }
+.prow-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; margin-top: 0.35rem; }
+.prow-score { text-align: right; }
+.prow-score .big { font-size: 1.7rem; display: block; }
+.meter { height: 4px; background: rgba(23,34,42,0.15); margin-top: 0.35rem; }
+.meter > div { height: 100%; background: var(--ink); }
+.meter.hot > div { background: var(--alert); }
+
+a.cve { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--ink); border-bottom: 1px solid transparent; }
+a.cve:hover { border-bottom-color: var(--ink); }
+
+/* ─── TAGS ──────────────────────────────────────────────── */
+.tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.9rem; }
+.tags:empty { display: none; }
+.tag {
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--ink);
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.tag-new    { background: var(--yellow); }
+.tag-due    { background: var(--ink); color: var(--ice); }
+.tag-ransom { border-color: var(--alert); color: var(--alert); }
+
+/* ─── CATALOG ───────────────────────────────────────────── */
+.kev-search {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: 0.95rem;
+  padding: 0.4rem 0;
+  margin-bottom: 0.6rem;
+  outline: none;
+}
+.kev-search:focus { border-bottom: 2px solid var(--ink); padding-bottom: calc(0.4rem - 1px); }
+.kev-search::placeholder { color: var(--mist); }
+
 .kev-row {
   display: grid;
-  grid-template-columns: 7.2rem 1fr max-content;
-  column-gap: 1rem;
-  padding: 0.75rem 0.5rem;
+  grid-template-columns: 9.6rem 1fr 5.6rem;
+  gap: 1rem;
+  padding: 0.6rem 0.4rem;
+  margin: 0 -0.4rem;
   border-bottom: 1px solid var(--border);
-  align-items: start;
-  transition: background 0.12s;
-  margin: 0 -0.5rem;
-}
-.kev-row:first-child { border-top: 1px solid var(--border); }
-.kev-row:hover { background: var(--row-hover); }
-.kev-id { font-size: 0.75rem; font-weight: 500; color: var(--green); padding-top: 0.1rem; word-break: break-all; }
-.kev-body { min-width: 0; }
-.kev-name { font-size: 0.82rem; color: var(--blue); margin-bottom: 0.18rem; line-height: 1.4; }
-.kev-product { font-size: 0.7rem; color: var(--dim); margin-bottom: 0.22rem; }
-.kev-desc { font-size: 0.72rem; color: var(--faint); line-height: 1.55; }
-.kev-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
-.kev-tag { font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.05rem 0.38rem; border: 1px solid; }
-.kev-tag-ransomware { color: var(--pink); border-color: rgba(255,0,153,0.35); }
-.kev-meta { text-align: right; flex-shrink: 0; padding-top: 0.1rem; }
-.kev-date-added { font-size: 0.68rem; color: var(--faint); white-space: nowrap; display: block; }
-.kev-due { font-size: 0.65rem; white-space: nowrap; display: block; margin-top: 0.25rem; }
-.kev-due-ok   { color: var(--dim); }
-.kev-due-soon { color: var(--pink); }
-.kev-due-past { color: var(--faint); text-decoration: line-through; }
-.kev-lag { font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 0.22rem; }
-.lag-fast { color: var(--green); }
-.lag-mid  { color: var(--dim); }
-.lag-slow { color: #FF8C00; }
-.lag-old  { color: var(--pink); }
-
-/* ─── LEGEND ─────────────────────────────────────────────── */
-.kev-legend {
-  margin-bottom: 1.2rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--border);
-  background: var(--row-hover);
-}
-.kev-legend-title {
-  font-size: 0.58rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--faint);
-  margin-bottom: 0.55rem;
-}
-.kev-legend-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.28rem 2rem;
-}
-.kev-legend-item {
-  display: flex;
   align-items: baseline;
-  gap: 0.55rem;
-  font-size: 0.64rem;
-  color: var(--dim);
-  line-height: 1.5;
 }
-.kev-legend-key {
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-@media (max-width: 560px) {
-  .kev-legend-grid { grid-template-columns: 1fr; }
-}
+.kev-row:hover { background: var(--ice-2); }
+.kev-name { font-size: 0.86rem; line-height: 1.45; }
+.kev-name b { font-weight: 500; }
+.kev-name span.d { color: var(--steel); }
+.kev-name .tag { margin-left: 0.4rem; vertical-align: 2px; }
+.kev-date { font-family: var(--mono); font-size: 0.66rem; color: var(--steel); text-align: right; white-space: nowrap; }
 
-/* ─── LOAD MORE ─────────────────────────────────────────── */
-.kev-more {
-  padding: 1rem 0.5rem;
-  border-bottom: 1px solid var(--border);
-}
 .kev-more-btn {
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--dim);
-  font-family: var(--f);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.45rem 1rem;
-  cursor: pointer;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  display: block;
   width: 100%;
+  margin-top: 1rem;
+  background: transparent;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
 }
-.kev-more-btn:hover { border-color: var(--green); color: var(--green); background: var(--row-hover); }
-.kev-more-count { color: var(--faint); margin-left: 0.5rem; font-size: 0.65rem; }
+.kev-more-btn:hover { background: var(--yellow); }
 
-/* ─── LOADING / ERROR ───────────────────────────────────── */
-.kev-status {
-  padding: 2rem 0;
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--dim);
+.kev-status { padding: 2rem 0; text-align: center; font-size: 0.85rem; color: var(--steel); }
+.kev-status.err { color: var(--alert); }
+
+footer { border-top: 2px solid var(--ink); color: var(--steel); }
+.powered-by a { color: var(--steel); }
+
+/* ─── ENTRY ANIMATION ───────────────────────────────────── */
+/* Pure CSS so the overlay always clears itself, even if JS fails. */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  overflow: hidden;
+  animation: intro-gone 0s 1.5s forwards;
 }
-.kev-status.err { color: var(--pink); }
+.intro-panel {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -25vw;
+  width: 150vw;
+  background: #0D0D0D;                     /* the rest of the site's background */
+  transform: skewX(-18deg);
+  animation: intro-wipe 0.7s cubic-bezier(0.75, 0, 0.2, 1) 0.75s forwards;
+}
+.intro-panel::before {                     /* yellow trailing edge */
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -70px;
+  width: 70px;
+  background: var(--yellow);
+  border-right: 10px solid var(--ink);
+}
+.intro-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(78vw, 420px);
+  color: var(--ice);
+  animation: intro-core-out 0.25s ease-in 0.62s forwards;
+}
+.intro-core .micro { color: var(--yellow); }
+.intro-core .lbl { font-size: 1rem; font-weight: 500; margin-top: 0.8rem; }
+.intro-core .ttl { font-size: 5.5rem; font-weight: 500; line-height: 0.9; letter-spacing: -0.03em; }
+.intro-bar { height: 3px; background: rgba(207, 228, 232, 0.15); margin-top: 1rem; }
+.intro-bar > div { height: 100%; background: var(--yellow); transform-origin: left; animation: draw 0.55s cubic-bezier(0.6, 0, 0.3, 1) 0.05s both; }
+
+@keyframes intro-wipe     { to { transform: skewX(-18deg) translateX(140vw); } }
+@keyframes intro-core-out { to { opacity: 0; transform: translate(-50%, -50%) translateX(-24px); } }
+@keyframes intro-gone     { to { visibility: hidden; } }
+
+/* content entrances (delay via --d) */
+.in       { animation: rise  0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 1s) both; }
+.in-draw  { animation: draw  0.6s cubic-bezier(0.6, 0, 0.3, 1)   var(--d, 1s) both; transform-origin: left; }
+.in-drop  { animation: drop  0.5s cubic-bezier(0.7, 0, 0.2, 1)   var(--d, 1s) both; }
+.in-stamp { animation: stamp 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 1s) both; }
+.in-band  { animation: band  0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 1s) both; }
+
+@keyframes rise  { from { opacity: 0; transform: translateY(22px); } }
+@keyframes draw  { from { transform: scaleX(0); } }
+@keyframes drop  { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.45) rotate(-9deg); } }
+@keyframes band  { from { transform: rotate(-58deg) translateX(-320px); } }
+
+.intro-skip #intro { display: none; }
+.intro-skip .in, .intro-skip .in-draw, .intro-skip .in-drop,
+.intro-skip .in-stamp, .intro-skip .in-band { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #intro { display: none; }
+  .in, .in-draw, .in-drop, .in-stamp, .in-band { animation: none; }
+}
 
 /* ─── RESPONSIVE ────────────────────────────────────────── */
-@media (max-width: 560px) {
-  .kev-stats { grid-template-columns: repeat(2, 1fr); }
-  .kev-row { grid-template-columns: 6rem 1fr; }
-  .kev-meta { display: none; }
-  .lag-fast, .lag-mid, .lag-slow, .lag-old { display: none; }
+@media (max-width: 640px) {
+  .tk { grid-template-columns: 1fr 18px; }
+  .tk-main { padding-right: 0.9rem; }
+  .tk-logo { width: 96px; }
+  .tk-logo-art { padding: 0.5rem; }
+  .tk-side-text, .tk-side-foot { display: none; }
+  .tk-stats { grid-template-columns: repeat(2, 1fr); }
+  .tk-stat:nth-child(3) { padding-left: 0; border-left: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-side { text-align: left; margin-top: 1rem; flex-direction: row; align-items: flex-end; gap: 1.5rem; }
+  .prow { grid-template-columns: 2.4rem 1fr; }
+  .prow-score { grid-column: 2; text-align: left; }
+  .kev-row { grid-template-columns: 1fr; gap: 0.1rem; }
+  .kev-date { text-align: left; }
 }
 
 </style>
 </head>
 <body>
 
-<!-- CVE TICKER -->
-<div class="cve-ticker" role="marquee" aria-label="Live CVE threat feed">
-  <div class="ticker-row">
-    <div class="cve-label"><span class="cve-label-dot"></span><span id="cve-label-text">CVE Activity</span></div>
-    <div class="cve-track">
-      <span class="cve-loading" id="cve-loading">Loading threat feed&hellip;</span>
-      <div class="cve-inner" id="cve-inner"></div>
-    </div>
+<!-- ENTRY ANIMATION -->
+<div id="intro" aria-hidden="true">
+  <div class="intro-panel"></div>
+  <div class="intro-core">
+    <span class="micro">Source: CISA · Live catalog</span>
+    <div class="lbl">Catalog:</div>
+    <div class="ttl">KEV</div>
+    <div class="intro-bar"><div></div></div>
   </div>
 </div>
+<script>
+  // Any click or key skips the intro.
+  (function () {
+    const skip = () => document.documentElement.classList.add('intro-skip');
+    addEventListener('pointerdown', skip, { once: true });
+    addEventListener('keydown', skip, { once: true });
+  })();
+</script>
 
 <!-- NAV -->
 <div id="nav-placeholder"></div>
 
-<!-- KEV LOGO + DESCRIPTION -->
-<div class="kev-header-block">
-  <img src="images/KEV.png" alt="CISA Known Exploited Vulnerabilities" class="kev-logo">
-  <p class="kev-header-desc">The CISA Known Exploited Vulnerabilities (KEV) catalog tracks CVEs that have been confirmed as actively exploited in the wild. Federal agencies are required to patch listed vulnerabilities by the stated deadlines. This dashboard pulls live data from the catalog and surfaces exploit lag, vendor exposure, and remediation status across all entries.</p>
-</div>
-
-<!-- STATS -->
-<section class="block">
-  <div class="block-label">Overview</div>
-  <div class="kev-stats" id="kev-stats">
-    <div class="kev-stat"><span class="kev-stat-val" id="stat-total">—</span><span class="kev-stat-lbl">Total KEVs</span></div>
-    <div class="kev-stat"><span class="kev-stat-val pink" id="stat-year">—</span><span class="kev-stat-lbl">Added This Year</span></div>
-    <div class="kev-stat"><span class="kev-stat-val blue" id="stat-vendor">—</span><span class="kev-stat-lbl">Top Vendor</span></div>
-    <div class="kev-stat"><span class="kev-stat-val" id="stat-recent">—</span><span class="kev-stat-lbl">Last Added</span></div>
-    <div class="kev-stat"><span class="kev-stat-val pink" id="stat-lag">—</span><span class="kev-stat-lbl">Avg Exploit Lag</span></div>
-  </div>
-</section>
-
-<!-- VENDOR CHART -->
-<section class="block">
-  <div class="block-label">Top Targeted Vendors</div>
-  <div id="vendor-chart"><div class="kev-status">Loading&hellip;</div></div>
-</section>
-
-<!-- KEV TABLE -->
-<section class="block">
-  <div class="block-label">Actively Exploited CVEs</div>
-  <div class="kev-filter">
-    <input class="kev-search" id="kev-search" type="search" placeholder="Search CVE ID, vendor, product, or description&hellip;" autocomplete="off">
-    <span class="kev-result-count" id="kev-count"></span>
-  </div>
-  <div class="kev-legend">
-    <div class="kev-legend-title">Key</div>
-    <div class="kev-legend-grid">
-      <div class="kev-legend-item"><span class="kev-legend-key lag-fast">&lt;1 yr lag</span>exploited same year as CVE was published</div>
-      <div class="kev-legend-item"><span class="kev-legend-key lag-mid">1–2 yr lag</span>short window between disclosure and exploitation</div>
-      <div class="kev-legend-item"><span class="kev-legend-key lag-slow">3–5 yr lag</span>notable delay — vulnerability resurfaces years later</div>
-      <div class="kev-legend-item"><span class="kev-legend-key lag-old">6+ yr lag</span>legacy CVE newly weaponized by threat actors</div>
-      <div class="kev-legend-item"><span class="kev-legend-key kev-tag-ransomware">Ransomware</span>confirmed use in active ransomware campaigns</div>
-      <div class="kev-legend-item"><span class="kev-legend-key" style="color:var(--dim)">Due: date</span>CISA-mandated patch deadline for federal agencies — <span style="color:var(--pink);margin-left:0.3rem">overdue</span>&nbsp;if past</div>
+<!-- HEADER TICKET -->
+<header class="tk">
+  <div class="tk-main">
+    <div class="ticks in-draw" style="--d:.9s"></div>
+    <div class="tk-top in" style="--d:1.05s">
+      <span class="micro">Source: CISA</span>
+      <span class="micro dim">Live catalog</span>
+      <span class="micro dim">Score: FIRST EPSS</span>
+    </div>
+    <div class="tk-id">
+      <div>
+        <div class="tk-label in" style="--d:.95s">Catalog:</div>
+        <div class="big tk-title in" style="--d:1s">KEV</div>
+        <div class="tk-sub in" style="--d:1.12s">Known Exploited<br>Vulnerabilities</div>
+      </div>
+      <div class="tk-logo in-stamp" style="--d:1.4s">
+        <div class="tk-logo-art dots"><img src="images/KEV.png" alt="CISA seal"></div>
+        <div class="tk-logo-cap"><span class="micro">Issuer</span><span class="micro dim">CISA</span></div>
+      </div>
+    </div>
+    <div class="tk-stats">
+      <div class="tk-stat in" style="--d:1.22s"><div class="tk-stat-lbl">Added:</div><div class="big tk-stat-val" id="stat-7">—</div><div class="micro dim">Window 07D</div></div>
+      <div class="tk-stat in" style="--d:1.3s"><div class="tk-stat-lbl">Added:</div><div class="big tk-stat-val" id="stat-30">—</div><div class="micro dim">Window 30D</div></div>
+      <div class="tk-stat in" style="--d:1.38s"><div class="tk-stat-lbl">Due:</div><div class="big tk-stat-val alert" id="stat-due">—</div><div class="micro dim">Next 14D</div></div>
+      <div class="tk-stat in" style="--d:1.46s"><div class="tk-stat-lbl">Updated:</div><div class="big tk-stat-val" id="stat-latest">—</div><div class="micro dim" id="stat-total">Total —</div></div>
     </div>
   </div>
+  <div class="tk-side" aria-hidden="true">
+    <div class="tk-side-top in-drop" style="--d:.85s">
+      <span class="micro tk-side-text">KEV // Live</span>
+      <div class="tk-side-band in-band" style="--d:1.15s"></div>
+    </div>
+    <div class="tk-side-bottom in" style="--d:1.3s">
+      <div class="tk-side-foot">
+        <span class="chev"></span>
+        <span class="chev"></span>
+        <span class="x">×</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PRIORITY -->
+<section class="block in" style="--d:1.55s">
+  <div class="sec-head">
+    <span class="sec-title">Priority</span>
+    <span class="micro dim">Last 30D · Sort: EPSS ↓</span>
+  </div>
+  <div id="prio"><div class="kev-status">Loading&hellip;</div></div>
+</section>
+
+<div class="hazard in-draw" style="margin-bottom:3rem;--d:1.65s"></div>
+
+<!-- CATALOG -->
+<section class="block in" style="--d:1.75s">
+  <div class="sec-head">
+    <span class="sec-title">Latest Additions</span>
+    <span class="micro dim" id="kev-count"></span>
+  </div>
+  <input class="kev-search" id="kev-search" type="search" placeholder="Search CVE, vendor, product" autocomplete="off">
   <div id="kev-table"><div class="kev-status">Loading&hellip;</div></div>
 </section>
 
 <button id="scroll-top" aria-label="Scroll to top">↑</button>
 
 <footer>
-  <span>Data: CISA KEV Catalog &mdash; updated continuously</span>
+  <span>Data: CISA KEV · FIRST EPSS</span>
   <span>2026</span>
 </footer>
 
@@ -293,173 +492,202 @@
 
 <script>
 (async function () {
-  const PROXIES = [
+  const SOURCES = [
     'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',
     'https://raw.githubusercontent.com/EugenMayer/cisa-known-exploited-mirror/main/known_exploited_vulnerabilities.json',
     'https://raw.githubusercontent.com/aboutcode-org/aboutcode-mirror-kev/main/known_exploited_vulnerabilities.json',
   ];
-  const TODAY = new Date();
-  TODAY.setHours(0,0,0,0);
-  const YEAR  = TODAY.getFullYear();
+  const PRIORITY_COUNT = 5;
+  const CHUNK = 15;
+  const DAY = 86400000;
+  const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 
-  function fmt(dateStr) {
-    const [y,m,d] = dateStr.split('-');
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return `${months[+m-1]} ${+d}, ${y}`;
-  }
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fmt = d => { const [y, m, dd] = d.split('-'); return `${MONTHS[+m - 1]} ${+dd}, ${y}`; };
+  const short = d => { const [, m, dd] = d.split('-'); return `${MONTHS[+m - 1]} ${+dd}`; };
+  const parse = d => { const [y, m, dd] = d.split('-'); return new Date(+y, +m - 1, +dd); };
+  const daysAgo = d => Math.round((TODAY - parse(d)) / DAY);
+  const daysUntil = d => Math.round((parse(d) - TODAY) / DAY);
+  const nvd = id => `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}`;
+  const isRansom = v => v.knownRansomwareCampaignUse === 'Known';
+  const pad = n => String(n).padStart(2, '0');
+  // "OpenBSD OpenSSH Unexpected Status Code…" -> "Unexpected Status Code…"
+  const bareName = v => (v.vulnerabilityName || '').replace(`${v.vendorProject} ${v.product} `, '');
 
-  function daysUntil(dateStr) {
-    const d = new Date(dateStr);
-    d.setHours(0,0,0,0);
-    return Math.round((d - TODAY) / 86400000);
-  }
-
-  function cveYear(cveID) {
-    const m = (cveID || '').match(/CVE-(\d{4})-/);
-    return m ? +m[1] : null;
-  }
-
-  function lagYears(v) {
-    const cy = cveYear(v.cveID);
-    if (!cy || !v.dateAdded) return null;
-    const lag = +v.dateAdded.split('-')[0] - cy;
-    return lag >= 0 ? lag : null;
-  }
-
-  function esc(s) {
-    return String(s)
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  async function getJSON(url, ms = 8000) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(res.status);
+      return await res.json();
+    } finally { clearTimeout(t); }
   }
 
   async function fetchKEV() {
-    for (const url of PROXIES) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 8000);
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (!res.ok) continue;
-        const data = await res.json();
-        if (data.vulnerabilities) return data;
-      } catch { clearTimeout(timer); /* try next */ }
+    for (const url of SOURCES) {
+      try { const d = await getJSON(url); if (d.vulnerabilities) return d.vulnerabilities; } catch { /* next */ }
     }
     throw new Error('all sources failed');
   }
 
-  let vulns = [];
+  // EPSS accepts up to 100 CVEs per request. Returns Map<cve, {epss, pct}>.
+  async function fetchEPSS(ids) {
+    const map = new Map();
+    for (let i = 0; i < ids.length; i += 100) {
+      const d = await getJSON(`https://api.first.org/data/v1/epss?cve=${ids.slice(i, i + 100).join(',')}`);
+      for (const r of d.data || []) map.set(r.cve, { epss: +r.epss, pct: +r.percentile });
+    }
+    return map;
+  }
 
+  // ── Load ─────────────────────────────────────────────────
+  let vulns;
   try {
-    const data = await fetchKEV();
-    vulns = data.vulnerabilities.slice().reverse(); // newest first
+    vulns = (await fetchKEV())
+      .filter(v => v.cveID && v.dateAdded)
+      .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded)); // newest first, regardless of source order
   } catch {
-    document.getElementById('vendor-chart').innerHTML = '<div class="kev-status err">Failed to load KEV catalog — all sources unreachable.</div>';
-    document.getElementById('kev-table').innerHTML    = '<div class="kev-status err">Failed to load KEV catalog.</div>';
+    $('prio').innerHTML = '<div class="kev-status err">KEV catalog unreachable.</div>';
+    $('kev-table').innerHTML = '';
     return;
   }
 
+  const recent = vulns.filter(v => daysAgo(v.dateAdded) <= 30);
+
   // ── Stats ────────────────────────────────────────────────
-  const thisYear = vulns.filter(v => v.dateAdded?.startsWith(String(YEAR)));
-  const vendorCounts = {};
-  for (const v of vulns) {
-    const vn = v.vendorProject || 'Unknown';
-    vendorCounts[vn] = (vendorCounts[vn] || 0) + 1;
+  // Count up from 00, timed to land after the stat cards animate in (~1.3s after load).
+  function countUp(el, n) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || document.documentElement.classList.contains('intro-skip')) { el.textContent = pad(n); return; }
+    const start = Math.max(performance.now(), 1300), dur = 700;
+    const tick = now => {
+      const t = Math.min(1, Math.max(0, (now - start) / dur));
+      el.textContent = pad(Math.round(n * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = '00';
+    requestAnimationFrame(tick);
   }
-  const topVendor = Object.entries(vendorCounts).sort((a,b) => b[1]-a[1])[0];
+  countUp($('stat-7'),   vulns.filter(v => daysAgo(v.dateAdded) <= 7).length);
+  countUp($('stat-30'),  recent.length);
+  countUp($('stat-due'), vulns.filter(v => v.dueDate && daysUntil(v.dueDate) >= 0 && daysUntil(v.dueDate) <= 14).length);
+  $('stat-latest').textContent = short(vulns[0].dateAdded);
+  $('stat-total').textContent  = `Total ${vulns.length.toLocaleString()}`;
 
-  const allLags = vulns.map(lagYears).filter(n => n !== null);
-  const avgLag  = allLags.length ? (allLags.reduce((a,b) => a+b, 0) / allLags.length).toFixed(1) : null;
+  // ── Tags ─────────────────────────────────────────────────
+  function tags(v) {
+    const out = [];
+    if (daysAgo(v.dateAdded) <= 7) out.push('<span class="tag tag-new">New</span>');
+    if (isRansom(v)) out.push('<span class="tag tag-ransom">Ransomware</span>');
+    if (v.dueDate) {
+      const d = daysUntil(v.dueDate);
+      if (d >= 0 && d <= 14) out.push(`<span class="tag tag-due">${d === 0 ? 'Due today' : `Due ${d}d`}</span>`);
+    }
+    return out.join('');
+  }
 
-  document.getElementById('stat-total').textContent  = vulns.length.toLocaleString();
-  document.getElementById('stat-year').textContent   = thisYear.length.toLocaleString();
-  document.getElementById('stat-vendor').textContent = topVendor ? topVendor[0] : '—';
-  document.getElementById('stat-recent').textContent = vulns[0]?.dateAdded ? fmt(vulns[0].dateAdded) : '—';
-  document.getElementById('stat-lag').textContent    = avgLag !== null ? `${avgLag} yrs` : '—';
+  // ── Priority ─────────────────────────────────────────────
+  const score3 = e => e ? e.epss.toFixed(3) : '—';
+  const meter = e => e
+    ? `<div class="meter${e.epss >= 0.1 ? ' hot' : ''}"><div style="width:${Math.max(2, e.epss * 100).toFixed(1)}%"></div></div>`
+    : '';
 
-  // ── Vendor chart (top 12) ────────────────────────────────
-  const sorted = Object.entries(vendorCounts).sort((a,b) => b[1]-a[1]).slice(0,12);
-  const maxCount = sorted[0]?.[1] || 1;
-  document.getElementById('vendor-chart').innerHTML = sorted.map(([name, count], i) =>
-    `<div class="vendor-row">
-      <span class="vendor-rank">${i+1}</span>
-      <span class="vendor-name" title="${esc(name)}">${esc(name)}</span>
-      <div class="vendor-bar-wrap"><div class="vendor-bar" style="width:${Math.round(count/maxCount*100)}%"></div></div>
-      <span class="vendor-count">${count}</span>
-    </div>`
-  ).join('');
-
-  // ── Table ────────────────────────────────────────────────
-  const CHUNK = 10;
-  let currentList = [];
-  let visibleCount = CHUNK;
-
-  function rowHTML(v) {
-    const days     = v.dueDate ? daysUntil(v.dueDate) : null;
-    const dueClass = days === null ? '' : days < 0 ? 'kev-due-past' : days <= 14 ? 'kev-due-soon' : 'kev-due-ok';
-    const dueLabel = days === null ? '' : days < 0 ? `overdue (${fmt(v.dueDate)})` : days === 0 ? 'due today' : days <= 14 ? `due in ${days}d` : fmt(v.dueDate);
-    const ransomTag = v.knownRansomwareCampaignUse === 'Known'
-      ? `<span class="kev-tag kev-tag-ransomware">Ransomware</span>` : '';
-    const lag = lagYears(v);
-    const lagClass = lag === null ? '' : lag === 0 ? 'lag-fast' : lag <= 2 ? 'lag-mid' : lag <= 5 ? 'lag-slow' : 'lag-old';
-    const lagLabel = lag === null ? '' : lag === 0 ? '&lt;1 yr lag' : `${lag} yr${lag !== 1 ? 's' : ''} lag`;
-    return `<div class="kev-row">
-      <div class="kev-id">${esc(v.cveID || '—')}</div>
-      <div class="kev-body">
-        <div class="kev-name">${esc(v.vulnerabilityName || '')}</div>
-        <div class="kev-product">${esc(v.vendorProject || '')} &middot; ${esc(v.product || '')}</div>
-        <div class="kev-desc">${esc((v.shortDescription || '').slice(0,140))}${(v.shortDescription||'').length>140?'…':''}</div>
-        ${ransomTag ? `<div class="kev-tags">${ransomTag}</div>` : ''}
+  function heroHTML(v, e) {
+    return `<article class="hero dots">
+      <div class="hero-top">
+        <span class="badge">01</span>
+        <span class="micro dim">Added ${short(v.dateAdded)}</span>
       </div>
-      <div class="kev-meta">
-        ${lagLabel ? `<span class="kev-lag ${lagClass}">${lagLabel}</span>` : ''}
-        <span class="kev-date-added">${v.dateAdded ? fmt(v.dateAdded) : '—'}</span>
-        ${dueLabel ? `<span class="kev-due ${dueClass}">Due: ${esc(dueLabel)}</span>` : ''}
+      <div>
+        <div class="big hero-product">${esc(v.product)}</div>
+        <div class="hero-vendor">${esc(v.vendorProject)}</div>
+        <div class="hero-name">${esc(bareName(v))}</div>
       </div>
+      <div class="hero-side">
+        <div class="hero-meta">
+          <span class="micro dim">CVE:</span>
+          <a class="cve" href="${nvd(v.cveID)}" target="_blank" rel="noopener">${esc(v.cveID)}</a>
+          ${v.dueDate ? `<span class="micro dim" style="margin-top:0.5rem">Due:</span>${fmt(v.dueDate)}` : ''}
+        </div>
+        <div>
+          <span class="micro dim">EPSS</span>
+          <div class="big hero-score">${score3(e)}</div>
+          ${meter(e)}
+        </div>
+      </div>
+      <div class="tags">${tags(v)}</div>
+    </article>`;
+  }
+
+  function prowHTML(v, e, i) {
+    return `<div class="prow">
+      <span class="badge">${pad(i + 1)}</span>
+      <div>
+        <div class="prow-product">${esc(v.vendorProject)} ${esc(v.product)}</div>
+        <div class="prow-name">${esc(bareName(v))}</div>
+        <div class="prow-meta">
+          <a class="cve" href="${nvd(v.cveID)}" target="_blank" rel="noopener">${esc(v.cveID)}</a>
+          <span class="micro dim">Added ${short(v.dateAdded)}</span>
+          ${tags(v).replace(/class="tag/g, 'style="margin:0" class="tag')}
+        </div>
+      </div>
+      <div class="prow-score"><span class="micro dim">EPSS</span><span class="big">${score3(e)}</span>${meter(e)}</div>
     </div>`;
   }
 
-  function renderSlice() {
-    const remaining = currentList.length - visibleCount;
-    const nextChunk = Math.min(remaining, CHUNK);
-    const moreBtn   = remaining > 0
-      ? `<div class="kev-more"><button class="kev-more-btn" id="kev-load-more">Show ${nextChunk} more<span class="kev-more-count">${remaining.toLocaleString()} remaining</span></button></div>`
-      : '';
-    document.getElementById('kev-table').innerHTML =
-      currentList.slice(0, visibleCount).map(rowHTML).join('') + moreBtn;
-    if (remaining > 0) {
-      document.getElementById('kev-load-more').addEventListener('click', () => {
-        visibleCount += CHUNK;
-        renderSlice();
-      });
-    }
+  async function renderPriority() {
+    if (!recent.length) { $('prio').innerHTML = '<div class="kev-status">Nothing added in the last 30 days.</div>'; return; }
+
+    let epss = new Map();
+    try { epss = await fetchEPSS(recent.map(v => v.cveID)); } catch { /* fall back to recency + ransomware */ }
+
+    // EPSS probability drives the ranking; ransomware use is a small nudge, not an override.
+    const score = v => (epss.get(v.cveID)?.epss ?? 0) + (isRansom(v) ? 0.05 : 0);
+    const top = recent
+      .map(v => ({ v, s: score(v) }))
+      .sort((a, b) => b.s - a.s || b.v.dateAdded.localeCompare(a.v.dateAdded))
+      .slice(0, PRIORITY_COUNT)
+      .map(x => x.v);
+
+    $('prio').innerHTML =
+      heroHTML(top[0], epss.get(top[0].cveID)) +
+      top.slice(1).map((v, i) => prowHTML(v, epss.get(v.cveID), i + 1)).join('');
   }
 
-  function renderTable(list) {
-    currentList  = list;
-    visibleCount = CHUNK;
-    document.getElementById('kev-count').textContent = `${list.length.toLocaleString()} entries`;
-    if (!list.length) {
-      document.getElementById('kev-table').innerHTML = '<div class="kev-status">No results.</div>';
-      return;
-    }
-    renderSlice();
+  // ── Catalog ──────────────────────────────────────────────
+  let list = vulns, shown = CHUNK;
+
+  function rowHTML(v) {
+    return `<div class="kev-row">
+      <a class="cve" href="${nvd(v.cveID)}" target="_blank" rel="noopener">${esc(v.cveID)}</a>
+      <div class="kev-name" title="${esc(v.shortDescription)}"><b>${esc(v.vendorProject)} ${esc(v.product)}</b> <span class="d">${esc(bareName(v))}</span>${tags(v)}</div>
+      <span class="kev-date">${fmt(v.dateAdded)}</span>
+    </div>`;
   }
 
-  renderTable(vulns);
+  function renderTable() {
+    $('kev-count').textContent = `${list.length.toLocaleString()} entries`;
+    if (!list.length) { $('kev-table').innerHTML = '<div class="kev-status">No results.</div>'; return; }
+    const remaining = list.length - shown;
+    $('kev-table').innerHTML = list.slice(0, shown).map(rowHTML).join('') +
+      (remaining > 0 ? `<button class="kev-more-btn" id="kev-more">Show more · ${remaining.toLocaleString()} left</button>` : '');
+    if (remaining > 0) $('kev-more').onclick = () => { shown += CHUNK; renderTable(); };
+  }
 
-  // ── Live search ──────────────────────────────────────────
-  document.getElementById('kev-search').addEventListener('input', function () {
+  $('kev-search').addEventListener('input', function () {
     const q = this.value.toLowerCase().trim();
-    if (!q) { renderTable(vulns); return; }
-    renderTable(vulns.filter(v =>
-      (v.cveID            || '').toLowerCase().includes(q) ||
-      (v.vendorProject    || '').toLowerCase().includes(q) ||
-      (v.product          || '').toLowerCase().includes(q) ||
-      (v.vulnerabilityName|| '').toLowerCase().includes(q) ||
-      (v.shortDescription || '').toLowerCase().includes(q)
-    ));
+    list = !q ? vulns : vulns.filter(v =>
+      [v.cveID, v.vendorProject, v.product, v.vulnerabilityName, v.shortDescription]
+        .some(f => (f || '').toLowerCase().includes(q)));
+    shown = CHUNK;
+    renderTable();
   });
 
+  renderTable();
+  renderPriority();
 })();
 </script>
 

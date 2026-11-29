@@ -24,9 +24,12 @@
     <a href="https://www.linkedin.com/in/thassanai-mcc/" class="nav-link" target="_blank" rel="noopener">LinkedIn &#8599;</a>
   </div>
 </nav>`;
-    document.body.insertAdjacentHTML('afterbegin',
-      `<button id="ticker-toggle" aria-label="Switch ticker feed"></button>`
-    );
+    // Feed toggle only on pages that actually have the ticker (the homepage).
+    if (document.querySelector('.cve-ticker')) {
+      document.body.insertAdjacentHTML('afterbegin',
+        `<button id="ticker-toggle" aria-label="Switch ticker feed"></button>`
+      );
+    }
   }
 
   /* ─── SCROLL TO TOP ────────────────────────────────────────
@@ -102,7 +105,11 @@
           clearTimeout(timer);
           if (!r.ok) continue;
           const data = await r.json();
-          const vulns = (data.vulnerabilities || []).slice().reverse().slice(0, 30);
+          // Newest 30 by date added (don't rely on the feed's order).
+          const vulns = (data.vulnerabilities || [])
+            .filter(v => v.dateAdded)
+            .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded))
+            .slice(0, 30);
           return vulns.map(v => {
             const tag = v.knownRansomwareCampaignUse === 'Known' ? 'Ransomware' : esc(v.vendorProject || '');
             return `<span class="cve-item-id">${esc(v.cveID)}</span>`

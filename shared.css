@@ -18,6 +18,9 @@
 
 
 
+/* Pages without the ticker (everything but the homepage) reclaim its space. */
+:root:not(:has(.cve-ticker)) { --ticker-h: 0px; }
+
 /* ─── BASE ──────────────────────────────────────────────── */
 html { font-size: 14px; }
 
