@@ -1,0 +1,108 @@
+{
+  "updated": "2026-12-06T16:00:16+00:00",
+  "currency": "EUR",
+  "cards": {
+    "me06-138": {
+      "name": "Mega Rayquaza ex",
+      "trend": 232.06,
+      "avg30": 269.21,
+      "low": 180.0,
+      "source_updated": "2026-12-06T00:09:21.797Z",
+      "first": {
+        "date": "2026-12-06",
+        "trend": 232.06
+      },
+      "history": [
+        {
+          "date": "2026-12-06",
+          "trend": 232.06
+        }
+      ]
+    },
+    "30th-c-001": {
+      "name": "Charizard",
+      "trend": 147.4,
+      "avg30": 155.21,
+      "low": 80.0,
+      "source_updated": "2026-12-06T00:09:21.794Z",
+      "first": {
+        "date": "2026-12-06",
+        "trend": 147.4
+      },
+      "history": [
+        {
+          "date": "2026-12-06",
+          "trend": 147.4
+        }
+      ]
+    },
+    "30th-158": {
+      "name": "Mew ex",
+      "trend": 27.93,
+      "avg30": 32.52,
+      "low": 23.99,
+      "source_updated": "2026-12-06T00:09:21.794Z",
+      "first": {
+        "date": "2026-12-06",
+        "trend": 27.93
+      },
+      "history": [
+        {
+          "date": "2026-12-06",
+          "trend": 27.93
+        }
+      ]
+    },
+    "me06-140": {
+      "name": "Zinnia's Trust",
+      "trend": 19.04,
+      "avg30": 21.41,
+      "low": 14.9,
+      "source_updated": "2026-12-06T00:09:21.803Z",
+      "first": {
+        "date": "2026-12-06",
+        "trend": 19.04
+      },
+      "history": [
+        {
+          "date": "2026-12-06",
+          "trend": 19.04
+        }
+      ]
+    },
+    "30th-151": {
+      "name": "Mewtwo ex",
+      "trend": 34.54,
+      "avg30": 39.16,
+      "low": 28.0,
+      "source_updated": "2026-12-06T00:09:21.797Z",
+      "first": {
+        "date": "2026-12-06",
+        "trend": 34.54
+      },
+      "history": [
+        {
+          "date": "2026-12-06",
+          "trend": 34.54
+        }
+      ]
+    },
+    "swsh12.5gg-GG60": {
+      "name": "Cynthia's Ambition",
+      "trend": 24.64,
+      "avg30": 25.09,
+      "low": 12.9,
+      "source_updated": "2026-12-06T00:09:57.571Z",
+      "first": {
+        "date": "2026-12-06",
+        "trend": 24.64
+      },
+      "history": [
+        {
+          "date": "2026-12-06",
+          "trend": 24.64
+        }
+      ]
+    }
+  }
+}

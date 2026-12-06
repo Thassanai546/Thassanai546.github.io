@@ -547,8 +547,9 @@ footer { border-top: 2px solid var(--ink); color: var(--steel); }
   let vulns;
   try {
     vulns = (await fetchKEV())
-      .filter(v => v.cveID && v.dateAdded)
+      .filter(v => v && v.cveID && v.dateAdded)
       .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded)); // newest first, regardless of source order
+    if (!vulns.length) throw new Error('empty catalog');
   } catch {
     $('prio').innerHTML = '<div class="kev-status err">KEV catalog unreachable.</div>';
     $('kev-table').innerHTML = '';
@@ -570,6 +571,8 @@ footer { border-top: 2px solid var(--ink); color: var(--steel); }
     };
     el.textContent = '00';
     requestAnimationFrame(tick);
+    // Safety net: if frames never run (background tab, link-preview bots), still show the real number.
+    setTimeout(() => { el.textContent = pad(n); }, Math.max(0, start - performance.now()) + dur + 150);
   }
   countUp($('stat-7'),   vulns.filter(v => daysAgo(v.dateAdded) <= 7).length);
   countUp($('stat-30'),  recent.length);

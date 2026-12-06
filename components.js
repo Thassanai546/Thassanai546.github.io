@@ -65,7 +65,7 @@
     const inner2 = document.getElementById('cve-inner-2');
     const row2   = document.getElementById('ticker-row-2');
 
-    const esc = s => s
+    const esc = s => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

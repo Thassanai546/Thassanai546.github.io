@@ -22,7 +22,75 @@
 }
 
 /* ─── HEADER ───────────────────────────────────────────── */
-.header-name { display: flex; align-items: center; gap: 0.5rem; }
+.header-name { display: flex; align-items: center; gap: 0.5rem; position: relative; z-index: 5; }
+
+/* ─── NAME HOVER: glitch + re-decrypt + whois card ─────── */
+.name-wrap { position: relative; display: inline-block; cursor: default; }
+#name-text { position: relative; display: inline-block; }
+.name-wrap.glitch #name-text { animation: name-jitter 0.35s steps(2) both; }
+.name-wrap.glitch #name-text::before,
+.name-wrap.glitch #name-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.name-wrap.glitch #name-text::before { color: var(--pink); animation: glitch-a 0.35s steps(3) both; }
+.name-wrap.glitch #name-text::after  { color: var(--blue); animation: glitch-b 0.35s steps(3) both; }
+@keyframes name-jitter {
+  0%   { transform: translate(0); }
+  25%  { transform: translate(-2px, 1px) skewX(-6deg); }
+  50%  { transform: translate(2px, -1px); }
+  75%  { transform: translate(-1px, 0) skewX(4deg); }
+  100% { transform: translate(0); }
+}
+@keyframes glitch-a {
+  0%   { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
+  33%  { clip-path: inset(55% 0 20% 0); transform: translate(3px, 0); }
+  66%  { clip-path: inset(30% 0 45% 0); transform: translate(-3px, 0); }
+  100% { clip-path: inset(100% 0 0 0);  transform: translate(0); }
+}
+@keyframes glitch-b {
+  0%   { clip-path: inset(65% 0 5% 0);  transform: translate(4px, 0); }
+  33%  { clip-path: inset(15% 0 70% 0); transform: translate(-3px, 0); }
+  66%  { clip-path: inset(45% 0 30% 0); transform: translate(2px, 0); }
+  100% { clip-path: inset(100% 0 0 0);  transform: translate(0); }
+}
+
+.whois {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  z-index: 20;
+  min-width: 17.5rem;
+  padding: 0.7rem 0.95rem 0.75rem;
+  background: #050505;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--green);
+  box-shadow: 0 12px 30px -10px #000;
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0;
+  line-height: 1.75;
+  color: var(--dim);
+  white-space: pre;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.18s, transform 0.18s;
+  pointer-events: none;
+}
+.name-wrap.open .whois { opacity: 1; transform: none; pointer-events: auto; }
+.whois .wl { display: block; opacity: 0; }
+.name-wrap.open .whois .wl { animation: boot-show 0s var(--d) forwards; }
+.whois .cmd { color: var(--fg); }
+.whois .cmd b { color: var(--green); font-weight: 400; }
+.whois .v { color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .name-wrap.glitch #name-text, .name-wrap.glitch #name-text::before, .name-wrap.glitch #name-text::after { animation: none; content: none; }
+  .whois { transition: none; }
+  .name-wrap.open .whois .wl { animation: none; opacity: 1; }
+}
 .header-star { height: 1.5em; width: auto; flex-shrink: 0; cursor: pointer; }
 
 .header-meta a {
@@ -279,6 +347,115 @@
   .spin-cursor { animation: none; }
 }
 
+/* ─── RECENT PULLS ─────────────────────────────────────── */
+.pk-wrap {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+.pk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem 1rem;
+}
+.pk-status { color: var(--faint); font-size: 0.75rem; }
+.pk-total { color: var(--dim); letter-spacing: 0.08em; text-transform: none; }
+
+.pk-card {
+  --glow: var(--green);
+  display: block;
+  color: inherit;
+}
+.pk-card.r-sir    { --glow: var(--pink); }
+.pk-card.r-future { --glow: #00E5FF; }
+.pk-card.r-ultra  { --glow: var(--blue); }
+.pk-card.r-gold   { --glow: #FFD54A; }
+
+/* the card itself: tilts toward the pointer */
+.pk-tilt {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --px: 50%; --py: 50%;
+  position: relative;
+  aspect-ratio: 367 / 512;
+  border-radius: 4.5% / 3.2%;
+  overflow: hidden;
+  background: #111;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+  will-change: transform;
+}
+.pk-card:hover .pk-tilt {
+  transition: transform 0.08s linear, box-shadow 0.3s;
+  box-shadow: 0 0 0 1px var(--glow), 0 0 26px -4px var(--glow), 0 18px 30px -12px #000;
+}
+.pk-tilt img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* rainbow foil that slides with the pointer */
+.pk-foil {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(115deg,
+    hsl(0 100% 65%) 0%, hsl(50 100% 65%) 6%, hsl(130 100% 60%) 12%,
+    hsl(190 100% 62%) 18%, hsl(270 100% 70%) 24%, hsl(0 100% 65%) 30%);
+  background-size: 400% 400%;
+  background-position: var(--px) var(--py);
+  mix-blend-mode: color-dodge;
+  filter: brightness(0.55) contrast(1.6) saturate(1.2);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+/* light glare under the pointer */
+.pk-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 48%);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.pk-card:hover .pk-foil  { opacity: 0.5; }
+.pk-card:hover .pk-glare { opacity: 0.9; }
+.pk-card.r-holo:hover .pk-foil { opacity: 0.35; }
+
+/* text under each card */
+.pk-meta { margin-top: 0.6rem; line-height: 1.45; }
+.pk-name { font-size: 0.78rem; color: var(--fg); font-weight: 500; }
+.pk-sub  { font-size: 0.62rem; color: var(--dim); }
+.pk-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-top: 0.3rem; }
+.pk-tag {
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--glow);
+  border: 1px solid color-mix(in srgb, var(--glow) 45%, transparent);
+  padding: 0 0.35rem;
+}
+.pk-value { font-size: 0.7rem; color: var(--fg); }
+.pk-value .up   { color: var(--green); }
+.pk-value .down { color: var(--pink); }
+.pk-note { font-size: 0.66rem; color: var(--faint); margin-top: 0.25rem; }
+
+/* featured (newest) pull */
+.pk-featured .pk-name { font-size: 0.95rem; }
+.pk-kicker {
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--glow);
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .pk-wrap { grid-template-columns: 1fr; }
+  .pk-featured { max-width: 240px; }
+  .pk-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-tilt { transform: none !important; }
+}
+
 /* ─── BOOT INTRO ───────────────────────────────────────── */
 /* Pure CSS timeline so the overlay always clears itself, even if JS fails. */
 #boot {
@@ -372,7 +549,7 @@
 <!-- HEADER -->
 <header class="header">
   <div class="header-rule in-type" style="--d:1.35s">── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ──</div>
-  <h1 class="header-name in" style="--d:1.45s"><img src="images/star.gif" alt="" class="header-star"><span id="name-text">Thassanai McCabe</span></h1>
+  <h1 class="header-name in" style="--d:1.45s"><img src="images/star.gif" alt="" class="header-star"><span class="name-wrap"><span id="name-text" data-text="Thassanai McCabe">Thassanai McCabe</span></span></h1>
   <div class="header-meta in" style="--d:1.75s">
     Cyber Threat Intelligence Researcher &mdash; Ireland<br>
     <a href="https://www.reliaquest.com" target="_blank" rel="noopener">ReliaQuest</a> &middot; BSc Cybercrime &amp; IT Security, First Class Honours
@@ -516,6 +693,12 @@
   </div>
 </section>
 
+<!-- RECENT PULLS (cards live in data/pulls.json) -->
+<section class="block" id="pulls">
+  <div class="block-label">Recent Pulls</div>
+  <div class="pk-wrap" id="pk-wrap"><div class="pk-status">Loading binder&hellip;</div></div>
+</section>
+
 <!-- NOW SPINNING -->
 <section class="block" id="spinning">
   <div class="block-label">Now Spinning</div>
@@ -528,7 +711,7 @@
   </div>
 </section>
 
-<img src="images/bonfire-dark-souls.gif" alt="" class="footer-gif">
+<img src="images/bonfire-dark-souls.gif" alt="" class="footer-gif" loading="lazy" decoding="async">
 
 <button id="scroll-top" aria-label="Scroll to top">↑</button>
 
@@ -544,16 +727,26 @@
 
 <!-- ELDEN RING NEW LOCATION OVERLAY -->
 <div id="er-overlay" aria-hidden="true">
-  <img src="images/SF.png" alt="">
+  <img data-src="images/SF.png" alt="" decoding="async">
 </div>
 
 <script>
 (function () {
   var overlay = document.getElementById('er-overlay');
-  var sound   = new Audio('sounds/Elden Ring New Location [Sound Effect].mp3');
+  var sound   = null; // created on demand so the mp3 isn't downloaded on page load
+  var star    = document.querySelector('.header-star');
 
-  document.querySelector('.header-star').addEventListener('click', function () {
+  // Load the overlay image and sound only once someone heads for the star.
+  function warmUp() {
+    sound = sound || new Audio('sounds/Elden Ring New Location [Sound Effect].mp3');
+    var img = overlay.querySelector('img[data-src]');
+    if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  }
+  star.addEventListener('pointerenter', warmUp, { once: true });
+
+  star.addEventListener('click', function () {
     if (overlay.classList.contains('active')) return;
+    warmUp();
     sound.currentTime = 0;
     sound.play().catch(function () {});
     overlay.classList.add('active');
@@ -565,24 +758,207 @@
 </script>
 
 <script>
-// Name "decrypts" from random glyphs once the boot finishes.
+// Recent Pulls: renders data/pulls.json (first entry = featured newest pull).
+(function () {
+  const wrap = document.getElementById('pk-wrap');
+  if (!wrap) return;
+
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fmtDate = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${MONTHS[+m - 1]} ${y}`; };
+  const eur = n => '€' + n.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function rarityClass(r = '') {
+    r = r.toLowerCase();
+    if (r.includes('special illustration') || r.includes('illustration')) return 'r-sir';
+    if (r.includes('futuristic') || r.includes('ancient')) return 'r-future';
+    if (r.includes('hyper') || r.includes('gold') || r.includes('secret')) return 'r-gold';
+    if (r.includes('ultra') || r.includes('double')) return 'r-ultra';
+    return 'r-holo';
+  }
+
+  // Self-hosted WebP thumbnails (made by scripts/update_pull_prices.py); the browser
+  // picks 300w or 500w for the card's size and screen density.
+  function imgHTML(p, featured) {
+    const base = `images/pulls/${encodeURIComponent(p.id || p.tcgdex)}`;
+    const sizes = featured ? '(max-width: 560px) 240px, 250px' : '(max-width: 560px) 45vw, 150px';
+    const fallback = p.image || `https://images.scrydex.com/pokemon/${encodeURIComponent(p.id)}/medium`;
+    return `<img src="${base}-300.webp" srcset="${base}-300.webp 300w, ${base}-500.webp 500w" sizes="${sizes}"
+      width="300" height="419" alt="${esc(p.name)}, ${esc(p.set)}" loading="lazy" decoding="async"
+      data-fallback="${esc(fallback)}">`;
+  }
+
+  // Current value: manual "value" override, else the Cardmarket trend from data/pull-prices.json.
+  const valueOf = (p, price) => typeof p.value === 'number' ? p.value : price?.trend;
+
+  function valueHTML(p, price) {
+    const now = valueOf(p, price);
+    if (typeof now !== 'number') return '';
+    // Baseline: manual "valueAtPull", else the first price recorded after the card was added.
+    const base = typeof p.valueAtPull === 'number' ? p.valueAtPull : price?.first?.trend;
+    let change = '';
+    if (typeof base === 'number' && base > 0 && Math.abs(now - base) >= 0.01) {
+      const pct = (now - base) / base * 100;
+      change = ` <span class="${pct >= 0 ? 'up' : 'down'}" title="since ${price?.first?.date ? 'added ' + fmtDate(price.first.date) : 'pulled'} (${eur(base)})">${pct >= 0 ? '▲' : '▼'}${Math.abs(pct).toFixed(0)}%</span>`;
+    }
+    return `<span class="pk-value" title="Cardmarket trend">${eur(now)}${change}</span>`;
+  }
+
+  function cardHTML(p, featured, price) {
+    const sub = [p.set, p.number && `#${p.number}`].filter(Boolean).map(esc).join(' · ');
+    const pulled = p.pulled ? ` · pulled ${fmtDate(p.pulled)}` : '';
+    const link = p.link ? ` href="${esc(p.link)}" target="_blank" rel="noopener"` : '';
+    return `<a class="pk-card ${rarityClass(p.rarity)}${featured ? ' pk-featured' : ''}"${link}>
+      ${featured ? '<div class="pk-kicker">▸ Latest pull</div>' : ''}
+      <div class="pk-tilt">
+        ${imgHTML(p, featured)}
+        <span class="pk-foil"></span><span class="pk-glare"></span>
+      </div>
+      <div class="pk-meta">
+        <div class="pk-name">${esc(p.name)}</div>
+        <div class="pk-sub">${sub}${pulled}</div>
+        <div class="pk-tags">${p.rarity ? `<span class="pk-tag">${esc(p.rarity)}</span>` : ''}${valueHTML(p, price)}</div>
+        ${p.note ? `<div class="pk-note">${esc(p.note)}</div>` : ''}
+      </div>
+    </a>`;
+  }
+
+  // Tilt + foil follow the pointer.
+  function bindTilt(card) {
+    const t = card.querySelector('.pk-tilt');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    card.addEventListener('pointermove', e => {
+      const r = t.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      t.style.setProperty('--ry', `${(x - 0.5) * 22}deg`);
+      t.style.setProperty('--rx', `${(0.5 - y) * 18}deg`);
+      t.style.setProperty('--mx', `${x * 100}%`);
+      t.style.setProperty('--my', `${y * 100}%`);
+      t.style.setProperty('--px', `${x * 100}%`);
+      t.style.setProperty('--py', `${y * 100}%`);
+    });
+    card.addEventListener('pointerleave', () => {
+      ['--rx', '--ry'].forEach(k => t.style.setProperty(k, '0deg'));
+    });
+  }
+
+  const getJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+  // Live fallback for a card the daily job hasn't priced yet (e.g. a pull added minutes ago).
+  async function livePrice(id) {
+    try {
+      const c = await getJSON(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(id)}`);
+      const cm = c.pricing?.cardmarket || {};
+      const pick = (...ks) => { for (const k of ks) for (const v of [cm[k], cm[k + '-holo']]) if (v > 0) return v; };
+      const trend = pick('trend', 'avg7', 'avg30', 'avg');
+      return trend ? { trend } : null;
+    } catch { return null; }
+  }
+
+  (async () => {
+    // Fetch both files in parallel; prices are optional.
+    const [pullsRes, pricesRes] = await Promise.allSettled([getJSON('data/pulls.json'), getJSON('data/pull-prices.json')]);
+    // Keep only usable entries, so one half-typed line can't break the section.
+    const pulls = (Array.isArray(pullsRes.value) ? pullsRes.value : [])
+      .filter(p => p && typeof p === 'object' && p.name && (p.id || p.tcgdex || p.image));
+    // Missing/broken pulls.json (e.g. a typo): hide the section rather than show an error.
+    if (!pulls.length) { document.getElementById('pulls').hidden = true; return; }
+    const prices = pricesRes.value?.cards || {};
+    const updated = pricesRes.value?.updated || null;
+    await Promise.all(pulls.filter(p => p.tcgdex && !prices[p.tcgdex] && typeof p.value !== 'number')
+      .map(async p => { const lp = await livePrice(p.tcgdex); if (lp) prices[p.tcgdex] = lp; }));
+
+    const priceOf = p => prices[p.tcgdex];
+    const [first, ...rest] = pulls;
+    wrap.innerHTML = cardHTML(first, true, priceOf(first)) +
+      (rest.length ? `<div class="pk-grid">${rest.map(p => cardHTML(p, false, priceOf(p))).join('')}</div>` : '');
+    wrap.querySelectorAll('.pk-card').forEach(bindTilt);
+    // A pull added minutes ago has no thumbnail yet: fall back to the remote scan.
+    wrap.querySelectorAll('img[data-fallback]').forEach(im => im.addEventListener('error', () => {
+      im.removeAttribute('srcset'); im.src = im.dataset.fallback;
+    }, { once: true }));
+
+    // Binder total in the section label.
+    const vals = pulls.map(p => valueOf(p, priceOf(p))).filter(v => typeof v === 'number');
+    const label = document.querySelector('#pulls .block-label');
+    if (label && vals.length) {
+      const total = vals.reduce((a, b) => a + b, 0);
+      label.innerHTML = `Recent Pulls <span class="pk-total" title="Cardmarket trend${updated ? ', updated ' + fmtDate(updated.slice(0, 10)) : ''}">${eur(total)}</span>`;
+    }
+  })();
+})();
+</script>
+
+<script>
+// Name: decrypts from random glyphs after the boot, and again (with a glitch
+// and a whois card) whenever someone hovers it.
 (function () {
   const el = document.getElementById('name-text');
+  const wrap = el && el.closest('.name-wrap');
+  if (!el || !wrap) return;
   const root = document.documentElement;
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('intro-skip')) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const final = el.textContent;
   const glyphs = '!<>-_\\/[]{}=+*^?#01';
-  const START = 1450, DUR = 650;
-  const tick = now => {
-    if (root.classList.contains('intro-skip')) { el.textContent = final; return; }
-    const t = Math.min(1, Math.max(0, (now - START) / DUR));
-    const solved = Math.floor(t * final.length);
-    el.textContent = [...final].map((c, i) =>
-      i < solved || c === ' ' ? c : glyphs[Math.floor(Math.random() * glyphs.length)]
-    ).join('');
-    if (t < 1) requestAnimationFrame(tick); else el.textContent = final;
-  };
-  requestAnimationFrame(tick);
+
+  // Scramble -> resolve left to right, starting at `start` (a performance.now() time).
+  function decrypt(start, dur, abort = () => false) {
+    return new Promise(done => {
+      const tick = now => {
+        if (abort()) { el.textContent = el.dataset.text = final; return done(); }
+        const t = Math.min(1, Math.max(0, (now - start) / dur));
+        const solved = Math.floor(t * final.length);
+        el.textContent = el.dataset.text = [...final].map((c, i) =>
+          i < solved || c === ' ' ? c : glyphs[Math.floor(Math.random() * glyphs.length)]
+        ).join('');
+        if (t < 1) requestAnimationFrame(tick); else { el.textContent = el.dataset.text = final; done(); }
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // Intro decrypt (skipped on repeat visits / reduced motion).
+  let busy = false;
+  if (!reduce && !root.classList.contains('intro-skip')) {
+    busy = true;
+    decrypt(1450, 650, () => root.classList.contains('intro-skip')).then(() => {
+      busy = false;
+      if (hovering) wrap.classList.add('open');
+    });
+  }
+
+  // whois card, built here so it isn't part of the heading's text.
+  const lines = [
+    ['origin', 'Thailand'],
+    ['location', 'Ireland'],
+    ['role', 'Threat Intel Researcher'],
+  ];
+  const row = (k, v) => `${k} ${'.'.repeat(Math.max(2, 13 - k.length))} <span class="v">${v}</span>`;
+  wrap.insertAdjacentHTML('beforeend',
+    `<span class="whois" aria-hidden="true">` +
+      `<span class="wl cmd" style="--d:0s"><b>$</b> whois thassanai</span>` +
+      lines.map(([k, v], i) => `<span class="wl" style="--d:${0.08 + i * 0.07}s">${row(k, v)}</span>`).join('') +
+    `</span>`);
+
+  let hovering = false;
+  wrap.addEventListener('pointerenter', () => {
+    hovering = true;
+    if (reduce) { wrap.classList.add('open'); return; }
+    if (busy) return;
+    busy = true;
+    wrap.classList.remove('glitch'); void wrap.offsetWidth; // restart the glitch animation
+    wrap.classList.add('glitch');
+    setTimeout(() => wrap.classList.remove('glitch'), 360);
+    decrypt(performance.now(), 450).then(() => {
+      busy = false;
+      if (hovering) wrap.classList.add('open');
+    });
+  });
+  wrap.addEventListener('pointerleave', () => {
+    hovering = false;
+    wrap.classList.remove('open');
+  });
 })();
 </script>
 
