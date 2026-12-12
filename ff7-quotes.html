@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Favourite lines from Final Fantasy VII.">
+<title>Gaia — Quotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.q-back {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 2.5rem;
+  transition: color 0.12s;
+}
+.q-back:hover { color: var(--green); }
+
+.q-list { list-style: none; margin-bottom: 4rem; }
+
+.q {
+  border-left: 2px solid var(--border);
+  padding: 0.2rem 0 0.2rem 1.2rem;
+  margin-bottom: 2.6rem;
+  transition: border-color 0.2s;
+}
+.q:hover { border-color: var(--green); }
+
+.q blockquote {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--fg);
+}
+.q figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.q figcaption span { color: var(--faint); }
+
+@media (max-width: 560px) {
+  .q blockquote { font-size: 1.05rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+
+<h1 class="sr-only">Final Fantasy VII &mdash; Quotes</h1>
+
+<a class="q-back" href="ff7.html">&#8592; Back to scenes</a>
+
+<ul class="q-list" id="quotes"></ul>
+
+<button id="scroll-top" aria-label="Scroll to top">&#8593;</button>
+
+<footer>
+  <span>Look After Yourself -Thassanai McCabe</span>
+  <span>2026</span>
+</footer>
+
+<div class="powered-by">
+  <a href="https://pages.github.com/" target="_blank" rel="noopener"><img src="images/github_sprite.png" alt="">GitHub Pages</a>
+  <a href="https://www.cloudflare.com/" target="_blank" rel="noopener"><img src="images/cloudflare_sprite.png" alt="">Cloudflare</a>
+</div>
+
+<script src="components.js"></script>
+<script src="data/ff7-quotes.js"></script>
+<script>
+const QUOTES = FF7_QUOTES;
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+document.getElementById('quotes').innerHTML = QUOTES.map(q => `
+  <li><figure class="q">
+    <blockquote>&ldquo;${esc(q.text)}&rdquo;</blockquote>
+    <figcaption>${esc(q.who)}${q.where ? ` <span>&mdash; ${esc(q.where)}</span>` : ''}</figcaption>
+  </figure></li>`).join('');
+</script>
+</body>
+</html>

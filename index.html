@@ -6,7 +6,8 @@
 <meta name="description" content="Thassanai McCabe — Cyber Threat Intelligence Researcher at ReliaQuest, Ireland.">
 <title>Thassanai McCabe - Home</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="icon" type="image/png" href="images/PC_.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/png" href="images/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared.css">
 <style>
@@ -146,109 +147,68 @@
 }
 .work-link:hover { background: var(--pink); color: var(--bg); border-color: var(--pink); }
 
-/* ─── PUBLICATIONS CTA BUTTON ──────────────────────────── */
-.pub-cta { margin-bottom: 2rem; margin-top: -1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
-
-@keyframes pub-glow {
-  0%, 100% { box-shadow: 0 0 6px rgba(255,0,153,0.4), 0 0 18px rgba(255,0,153,0.15); }
-  50%       { box-shadow: 0 0 12px rgba(255,0,153,0.7), 0 0 32px rgba(255,0,153,0.3); }
+/* ─── HEADER CARDS (publication / project / blog) ──────── */
+.pub-cta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: -1.5rem 0 2rem;
 }
-
-.pub-btn {
+.cta {
+  --c: var(--green);
+  --glow: rgba(0,255,133,0.45);
   position: relative;
   overflow: hidden;
-  display: inline-block;
-  border: 1px solid var(--pink);
-  color: var(--pink);
-  padding: 0.45rem 1.6rem;
-  font-size: 0.74rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--c);
+  background: #0a0a0a;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s, background 0.15s;
+}
+.cta--pink { --c: var(--pink); --glow: rgba(255,0,153,0.45); }
+.cta--blue { --c: var(--blue); --glow: rgba(30,144,255,0.45); }
+
+.cta-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.64rem;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  transition: background 0.12s, color 0.12s;
-  animation: pub-glow 2.5s ease-in-out infinite;
+  color: var(--c);
 }
-.pub-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
-  animation: sheen 2s ease-in-out infinite;
-  pointer-events: none;
-}
-.pub-btn:hover {
-  background: var(--pink);
-  color: var(--bg);
-  animation: none;
-  box-shadow: 0 0 20px rgba(255,0,153,0.5);
-}
-
-@keyframes proj-glow {
-  0%, 100% { box-shadow: 0 0 6px rgba(0,255,136,0.4), 0 0 18px rgba(0,255,136,0.15); }
-  50%       { box-shadow: 0 0 12px rgba(0,255,136,0.7), 0 0 32px rgba(0,255,136,0.3); }
-}
-
-.proj-btn {
-  position: relative;
+.cta-title {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--fg);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  display: inline-block;
-  border: 1px solid var(--green);
-  color: var(--green);
-  padding: 0.45rem 1.6rem;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  transition: background 0.12s, color 0.12s;
-  animation: proj-glow 2.5s ease-in-out infinite;
 }
-.proj-btn::after {
+.cta::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
-  animation: sheen 2s ease-in-out infinite;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+  animation: sheen 3.5s ease-in-out infinite;
+  animation-delay: var(--sd, 0s);
   pointer-events: none;
 }
-.proj-btn:hover {
-  background: var(--green);
-  color: var(--bg);
-  animation: none;
-  box-shadow: 0 0 20px rgba(0,255,136,0.5);
+.cta:nth-child(2) { --sd: 0.4s; }
+.cta:nth-child(3) { --sd: 0.8s; }
+.cta:hover {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 7%, #0a0a0a);
+  box-shadow: 0 0 18px var(--glow);
+  transform: translateY(-2px);
 }
 
-@keyframes blog-glow {
-  0%, 100% { box-shadow: 0 0 6px rgba(0,153,255,0.4), 0 0 18px rgba(0,153,255,0.15); }
-  50%       { box-shadow: 0 0 12px rgba(0,153,255,0.7), 0 0 32px rgba(0,153,255,0.3); }
-}
-
-.blog-btn {
-  position: relative;
-  overflow: hidden;
-  display: inline-block;
-  border: 1px solid var(--blue);
-  color: var(--blue);
-  padding: 0.45rem 1.6rem;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  transition: background 0.12s, color 0.12s;
-  animation: blog-glow 2.5s ease-in-out infinite;
-}
-.blog-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
-  animation: sheen 2s ease-in-out infinite;
-  pointer-events: none;
-}
-.blog-btn:hover {
-  background: var(--blue);
-  color: var(--bg);
-  animation: none;
-  box-shadow: 0 0 20px rgba(0,153,255,0.5);
+@media (max-width: 560px) {
+  .pub-cta { grid-template-columns: 1fr; }
 }
 
 /* ─── LATEST ENTRY SHEEN ───────────────────────────────── */
@@ -549,7 +509,7 @@
 <!-- HEADER -->
 <header class="header">
   <div class="header-rule in-type" style="--d:1.35s">── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ──</div>
-  <h1 class="header-name in" style="--d:1.45s"><img src="images/star.gif" alt="" class="header-star"><span class="name-wrap"><span id="name-text" data-text="Thassanai McCabe">Thassanai McCabe</span></span></h1>
+  <h1 class="header-name in" style="--d:1.45s"><img src="images/star.webp" alt="" width="96" height="96" class="header-star"><span class="name-wrap"><span id="name-text" data-text="Thassanai McCabe">Thassanai McCabe</span></span></h1>
   <div class="header-meta in" style="--d:1.75s">
     Cyber Threat Intelligence Researcher &mdash; Ireland<br>
     <a href="https://www.reliaquest.com" target="_blank" rel="noopener">ReliaQuest</a> &middot; BSc Cybercrime &amp; IT Security, First Class Honours
@@ -557,9 +517,18 @@
 </header>
 
 <div class="pub-cta in" style="--d:1.9s">
-  <a href="#work" class="pub-btn">Recent Publications</a>
-  <a href="https://github.com/Thassanai546/PokeChronicle" class="proj-btn" target="_blank" rel="noopener">Recent Project ↗</a>
-  <a href="https://thass546.blogspot.com/2026/07/an-inspiration-margaret-hamilton.html" class="blog-btn" target="_blank" rel="noopener">Recent Blog Post ↗</a>
+  <a href="#work" class="cta cta--pink">
+    <span class="cta-label">Publication <span>&#8595;</span></span>
+    <span class="cta-title" id="cta-pub-title">Recent Publications</span>
+  </a>
+  <a href="https://github.com/Thassanai546/PokeChronicle" class="cta" target="_blank" rel="noopener">
+    <span class="cta-label">Project <span>&#8599;</span></span>
+    <span class="cta-title">PokeChronicle</span>
+  </a>
+  <a href="https://thass546.blogspot.com/2026/07/an-inspiration-margaret-hamilton.html" class="cta cta--blue" target="_blank" rel="noopener">
+    <span class="cta-label">Blog <span>&#8599;</span></span>
+    <span class="cta-title">An Inspiration: Margaret Hamilton</span>
+  </a>
 </div>
 
 <!-- ABOUT -->
@@ -729,6 +698,14 @@
 <div id="er-overlay" aria-hidden="true">
   <img data-src="images/SF.png" alt="" decoding="async">
 </div>
+
+<script>
+/* Publication card mirrors the newest entry in Recent Publications. */
+(function () {
+  var t = document.querySelector('#work .work-title');
+  if (t) document.getElementById('cta-pub-title').textContent = t.firstChild.textContent.trim();
+})();
+</script>
 
 <script>
 (function () {

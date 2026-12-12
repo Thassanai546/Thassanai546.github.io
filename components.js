@@ -7,7 +7,7 @@
   const navPlaceholder = document.getElementById('nav-placeholder');
   if (navPlaceholder) {
     const a = (href, label, filename) =>
-      `<a href="${href}" class="nav-link${page === filename ? ' active' : ''}">${label}</a>`;
+      `<a href="${href}" class="nav-link${page === filename || (filename === 'ff7.html' && page === 'ff7-quotes.html') ? ' active' : ''}">${label}</a>`;
 
     navPlaceholder.outerHTML = `
 <nav aria-label="Main navigation">
