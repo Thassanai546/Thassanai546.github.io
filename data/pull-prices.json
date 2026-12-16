@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-16T02:30:06+00:00",
+  "updated": "2026-12-16T17:26:40+00:00",
   "currency": "EUR",
   "cards": {
     "me06-138": {
       "name": "Mega Rayquaza ex",
-      "trend": 226.85,
-      "avg30": 255.03,
+      "trend": 232.0,
+      "avg30": 255.5,
       "low": 193.0,
-      "source_updated": "2026-12-15T12:23:52.542Z",
+      "source_updated": "2026-12-16T14:33:33.017Z",
       "first": {
         "date": "2026-12-06",
         "trend": 232.06
@@ -51,16 +51,16 @@
         },
         {
           "date": "2026-12-16",
-          "trend": 226.85
+          "trend": 232.0
         }
       ]
     },
     "30th-c-001": {
       "name": "Charizard",
-      "trend": 153.53,
-      "avg30": 154.31,
+      "trend": 155.67,
+      "avg30": 155.05,
       "low": 138.0,
-      "source_updated": "2026-12-15T12:23:52.549Z",
+      "source_updated": "2026-12-16T14:33:33.019Z",
       "first": {
         "date": "2026-12-06",
         "trend": 147.4
@@ -104,16 +104,16 @@
         },
         {
           "date": "2026-12-16",
-          "trend": 153.53
+          "trend": 155.67
         }
       ]
     },
     "30th-158": {
       "name": "Mew ex",
-      "trend": 30.25,
-      "avg30": 31.2,
+      "trend": 30.61,
+      "avg30": 31.11,
       "low": 22.0,
-      "source_updated": "2026-12-15T12:23:52.552Z",
+      "source_updated": "2026-12-16T14:33:33.019Z",
       "first": {
         "date": "2026-12-06",
         "trend": 27.93
@@ -157,16 +157,16 @@
         },
         {
           "date": "2026-12-16",
-          "trend": 30.25
+          "trend": 30.61
         }
       ]
     },
     "me06-140": {
       "name": "Zinnia's Trust",
-      "trend": 22.3,
-      "avg30": 20.86,
+      "trend": 22.35,
+      "avg30": 20.79,
       "low": 14.5,
-      "source_updated": "2026-12-15T12:23:52.542Z",
+      "source_updated": "2026-12-16T14:33:33.020Z",
       "first": {
         "date": "2026-12-06",
         "trend": 19.04
@@ -210,16 +210,16 @@
         },
         {
           "date": "2026-12-16",
-          "trend": 22.3
+          "trend": 22.35
         }
       ]
     },
     "30th-151": {
       "name": "Mewtwo ex",
-      "trend": 37.14,
-      "avg30": 37.79,
+      "trend": 37.34,
+      "avg30": 37.67,
       "low": 29.98,
-      "source_updated": "2026-12-15T12:23:53.559Z",
+      "source_updated": "2026-12-16T14:33:33.020Z",
       "first": {
         "date": "2026-12-06",
         "trend": 34.54
@@ -263,16 +263,16 @@
         },
         {
           "date": "2026-12-16",
-          "trend": 37.14
+          "trend": 37.34
         }
       ]
     },
     "swsh12.5gg-GG60": {
       "name": "Cynthia's Ambition",
-      "trend": 22.48,
+      "trend": 22.39,
       "avg30": 24.32,
       "low": 11.95,
-      "source_updated": "2026-12-15T12:23:52.527Z",
+      "source_updated": "2026-12-16T14:33:33.020Z",
       "first": {
         "date": "2026-12-06",
         "trend": 24.64
@@ -316,7 +316,7 @@
         },
         {
           "date": "2026-12-16",
-          "trend": 22.48
+          "trend": 22.39
         }
       ]
     }
